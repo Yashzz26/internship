@@ -1,34 +1,34 @@
-# LLM Cost Optimizer - 3-session plan
+# LLM Cost Optimizer - 3-day plan
 
-## Assignment constraints to preserve
+**Schedule:** Day 1 is Wednesday, 2026-12-16; Day 2 is 2026-12-17; Day 3 is 2026-12-18. Today is Day 1.
 
-The brief describes a six-day take-home and asks for commits on at least five distinct calendar days within that window, a build-log entry for each of six days, and three real customer conversations. A three-calendar-day sprint cannot meet the commit-day requirement. Do not backdate commits, pad the build log, or invent interviews. If this remains a three-day calendar sprint, report the real number of distinct commit days and accept that it misses the stated threshold. Alternatively, spread these three work sessions across at least five calendar days, if the deadline allows.
+## Assignment constraints
+
+The brief requests a six-day take-home, commits on at least five distinct calendar days, six build-log entries, and three real customer conversations. The user's deadline is three calendar days, so the five-day commit threshold and six-day schedule cannot be met. Do not backdate commits, pad the build log, or invent interviews. Make real commits on the three available dates and report the actual count. Current count: 1 distinct date (2026-12-16). Today's initial commit contains repository setup and planning, not application code.
 
 The assignment PDF is intentionally kept outside this repository.
 
-## Work session 1 - product foundation and reliable cost math
+## Day 1 - Wednesday, 2026-12-16: scope, foundation, first vertical slice
 
-- Inspect the local environment and choose a TypeScript frontend/server stack that supports dynamic report URLs, server-side LLM calls, and a real data store; record the choice and rationale in `ARCHITECTURE.md`.
-- Define the app name, target user, landing page, workload data model, accessible multi-line manual form, and local form persistence.
-- Build deterministic pricing/model catalog data for the required providers, tracing prices to official sources in `PRICING_SOURCES.md`; document quality tiers and sources in `MODEL_TIERS.md`.
-- Implement and test baseline per-line cost calculations and lever ordering without double counting.
-- Create the first truthful `BUILD_LOG.md` entry for the actual date and work performed.
+**Done today:** Reviewed the full assignment; created the clean local repository `internship application`; kept the PDF outside it; added PDF/secrets ignores; committed this plan. This is today's Git activity. Application code has not started.
 
-## Work session 2 - intake, recommendations, and shareable results
+**Remaining today:** Choose the TypeScript stack and app name; create a runnable app shell and accessible multi-line workload form with browser persistence; define a source-backed model/pricing catalog for six providers; implement baseline deterministic cost math and commit a working vertical slice. Record only actual work and hours in `BUILD_LOG.md`.
 
-- Add plain-English intake through a server endpoint with a bounded prompt, schema validation, inferred-field indicators, editable review, and manual fallback. Keep all prompts in `PROMPTS.md`; ensure the app remains useful without an LLM key.
-- Complete deterministic downgrade, caching, batch, routing, and committed-capacity scenarios with transparent assumptions and defensible comparisons.
-- Build responsive results with headline savings, per-line rationale, top-three options, and lever contribution chart; support unique share URLs with private lead data stripped from public views and dynamic social previews.
-- Add automated coverage for engine math and LLM output validation; write the day's truthful build-log entry.
+## Day 2 - Thursday, 2026-12-17: complete the core optimizer
 
-## Work session 3 - leads, evidence, and submission readiness
+- Finish deterministic downgrade, caching, batch, routing, and 20% committed-capacity scenarios, explaining the order and avoiding double-counting.
+- Build responsive results: current and optimized spend, annual savings, per-line reasons, top-three options, and a lever chart. Add at least five cost-engine tests, including a no-double-count case.
+- Add plain-English intake behind a server endpoint, schema validation, editable inferred values, graceful manual fallback, bounded request size, and full `PROMPTS.md`. Keep cost math deterministic.
+- Add unique share URLs with public data excluding email/company and social preview metadata. Commit a working end-to-end optimizer and truthful Day 2 log.
 
-- Add real backend lead storage, post-results email capture, transactional report email, rate limits, input limits, and a documented hard daily LLM spend cap.
-- Add CI for lint, type checking, and tests; finish accessibility and responsive polish; deploy and verify the public URL.
+## Day 3 - Friday, 2026-12-18: lead flow, quality, and deliverables
+
+- Add real backend lead storage, post-results email capture, transactional email, IP rate limits, maximum input length, and a documented $5/day hard LLM spend cap. If integrations cannot be configured in time, document what works and what needs credentials; don't imply unconfigured services are live.
+- Add CI for lint, type-check, and tests; finish responsive/accessibility polish; deploy and verify the live URL if credentials and hosting access are available.
 - Complete required root documents: `README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`.
-- Customer conversation notes must come from three actual 10-15 minute interviews. Schedule and conduct these with the user; do not fabricate names or quotes. Capture genuine screenshots and a demo video for the README.
-- Write the final truthful build-log entry and review the actual Git commit-day count. The brief expects at least five distinct days; three work sessions may need to be distributed across five or more dates to meet it.
+- Customer conversation notes must come from three actual 10-15 minute interviews. The user must conduct these and provide real notes; never invent names or quotes. Capture genuine screenshots and a demo video for the README if time allows.
+- Commit actual progress, write a truthful Day 3 log, and calculate the actual distinct commit-day count. Three dates (Dec 16-18) is below the brief's five-day threshold.
 
 ## Scope rule
 
-Prioritize all six required MVP features and mandatory submission files before bonus features. Keep every external price, quality claim, interview, test result, and build-log statement verifiable. No submission or publication is performed without the user's instruction.
+Prioritize a working core cost optimizer, trustworthy results, and required deliverables before bonus features. Three days is a severe constraint for all six MVP features, integrations, and real interviews; complete what can be verified, disclose gaps plainly, and do not fabricate completion. Keep prices, quality claims, interviews, test results, and build-log statements verifiable. No submission or publication is performed without the user's instruction.

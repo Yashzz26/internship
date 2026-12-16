@@ -1,0 +1,15 @@
+# Dependencies and build output
+node_modules/
+.next/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+
+# Local files and source assignment brief
+*.pdf
+*.log
+.DS_Store
+Thumbs.db

@@ -10,9 +10,9 @@ The assignment PDF is intentionally kept outside this repository.
 
 ## Day 1 - Wednesday, 2026-12-16: scope, foundation, first vertical slice
 
-**Done today:** Reviewed the full assignment; created the clean local repository `internship application`; kept the PDF outside it; added PDF/secrets ignores; committed this plan. This is today's Git activity. Application code has not started.
+**Done today:** Reviewed the full assignment; created the clean local repository `internship application`; kept the PDF outside it; added PDF/secrets ignores; scaffolded the React/TypeScript app; built the editable, browser-persisted multi-line form, initial six-provider price catalog, and live monthly baseline estimate; recorded pricing links and the architecture choice. The production TypeScript/Vite build succeeds.
 
-**Remaining today:** Choose the TypeScript stack and app name; create a runnable app shell and accessible multi-line workload form with browser persistence; define a source-backed model/pricing catalog for six providers; implement baseline deterministic cost math and commit a working vertical slice. Record only actual work and hours in `BUILD_LOG.md`.
+**Remaining today:** Add a root quick-start and commit the working vertical slice. Add the actual time spent to the Day 1 build-log entry. The app is named ModelMeter; the stack is Vite, React, and TypeScript.
 
 ## Day 2 - Thursday, 2026-12-17: complete the core optimizer
 

@@ -1,34 +1,32 @@
 # LLM Cost Optimizer - 3-day plan
 
-**Schedule:** Day 1 is Wednesday, 2026-12-16; Day 2 is 2026-12-17; Day 3 is 2026-12-18. Today is Day 1.
+**Schedule:** Day 1 was Wednesday, 2026-12-16; Day 2 is Thursday, 2026-12-17; Day 3 is Friday, 2026-12-18. Today is Day 2.
 
 ## Assignment constraints
 
-The brief requests a six-day take-home, commits on at least five distinct calendar days, six build-log entries, and three real customer conversations. The user's deadline is three calendar days, so the five-day commit threshold and six-day schedule cannot be met. Do not backdate commits, pad the build log, or invent interviews. Make real commits on the three available dates and report the actual count. Current count: 1 distinct date (2026-12-16). Today's initial commit contains repository setup and planning, not application code.
+The brief requests a six-day take-home, commits on at least five distinct calendar days, six build-log entries, and three real customer conversations. The three-calendar-day deadline cannot meet the five-day commit threshold or six-day schedule. Do not backdate commits, pad the build log, or invent interviews. Commit real progress on Dec 16, 17, and 18 and report the actual count. Before today's commit the repo has one distinct commit day (Dec 16); after today's commit it will have two (Dec 16 and 17).
 
-The assignment PDF is intentionally kept outside this repository.
+The assignment PDF stays outside this repository.
 
-## Day 1 - Wednesday, 2026-12-16: scope, foundation, first vertical slice
+## Day 1 - Wednesday, 2026-12-16
 
-**Done today:** Reviewed the full assignment; created the clean local repository `internship application`; kept the PDF outside it; added PDF/secrets ignores; scaffolded the React/TypeScript app; built the editable, browser-persisted multi-line form, initial six-provider price catalog, and live monthly baseline estimate; recorded pricing links and the architecture choice. The production TypeScript/Vite build succeeds.
+**Completed:** Reviewed the brief, created the local repository and GitHub remote, scaffolded the Vite/React/TypeScript app, built the editable multi-line workload form with browser persistence, added a six-provider starter catalog and source-linked list pricing, and implemented the current monthly baseline. The production build succeeded. Day 1 work is in the Git history. The actual hours field in `BUILD_LOG.md` still needs the applicant's time.
 
-**Remaining today:** Add a root quick-start and commit the working vertical slice. Add the actual time spent to the Day 1 build-log entry. The app is named ModelMeter; the stack is Vite, React, and TypeScript.
+## Day 2 - Thursday, 2026-12-17
 
-## Day 2 - Thursday, 2026-12-17: complete the core optimizer
+**Completed:** Added deterministic task-floor model recommendations, top-three model comparison cards, sequential downgrade/cache/batch/routing/20% capacity savings, a results page with annual savings and a lever chart, share URLs without PII, and server-side structured AI intake with Zod validation and editable inferred fields. Added 10 automated checks (7 cost-engine and 3 intake-schema cases), sourced quality-tier/prompt/price documentation, and local API + Vite proxy startup. Tests and the production build pass.
 
-- Finish deterministic downgrade, caching, batch, routing, and 20% committed-capacity scenarios, explaining the order and avoiding double-counting.
-- Build responsive results: current and optimized spend, annual savings, per-line reasons, top-three options, and a lever chart. Add at least five cost-engine tests, including a no-double-count case.
-- Add plain-English intake behind a server endpoint, schema validation, editable inferred values, graceful manual fallback, bounded request size, and full `PROMPTS.md`. Keep cost math deterministic.
-- Add unique share URLs with public data excluding email/company and social preview metadata. Commit a working end-to-end optimizer and truthful Day 2 log.
+The optimizer uses explicit heuristics (including a 90% cache-hit rate and easy-task routing shares). These are planning estimates, not quality promises. Share URLs encode public workload data in a URL fragment; they do not yet have crawler-readable Open Graph metadata or server-side persistence. AI intake requires a private OpenAI API key; manual entry works without it. Day 2 hours must be filled with actual time.
 
-## Day 3 - Friday, 2026-12-18: lead flow, quality, and deliverables
+## Day 3 - Friday, 2026-12-18
 
-- Add real backend lead storage, post-results email capture, transactional email, IP rate limits, maximum input length, and a documented $5/day hard LLM spend cap. If integrations cannot be configured in time, document what works and what needs credentials; don't imply unconfigured services are live.
-- Add CI for lint, type-check, and tests; finish responsive/accessibility polish; deploy and verify the live URL if credentials and hosting access are available.
-- Complete required root documents: `README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`.
-- Customer conversation notes must come from three actual 10-15 minute interviews. The user must conduct these and provide real notes; never invent names or quotes. Capture genuine screenshots and a demo video for the README if time allows.
-- Commit actual progress, write a truthful Day 3 log, and calculate the actual distinct commit-day count. Three dates (Dec 16-18) is below the brief's five-day threshold.
+- Add real backend storage for reports and lead data, then post-results email capture and transactional email if credentials are available.
+- Add per-IP request limits and a hard $5/day AI spend cap before exposing the intake API publicly; document behavior when the cap is reached.
+- Add CI for lint, type checking, and tests; polish accessibility and mobile layout; deploy and verify a public URL if credentials/hosting access are available.
+- Complete remaining required root documents: `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`; finish `README.md` screenshots/video details and `TESTS.md` inventory.
+- Customer conversation notes must come from three actual 10-15 minute interviews. The user must conduct these and supply genuine notes; never invent names or quotes. Capture genuine screenshots and demo video if time permits.
+- Write the truthful Day 3 build-log entry, commit actual work, and calculate the distinct commit-day count. Three dates remains below the assignment's five-day threshold.
 
 ## Scope rule
 
-Prioritize a working core cost optimizer, trustworthy results, and required deliverables before bonus features. Three days is a severe constraint for all six MVP features, integrations, and real interviews; complete what can be verified, disclose gaps plainly, and do not fabricate completion. Keep prices, quality claims, interviews, test results, and build-log statements verifiable. No submission or publication is performed without the user's instruction.
+Prioritize a working cost optimizer and required files over bonus features. Three days is very tight for all six MVP features, storage/email/deployment integrations, and real interviews. Complete what can be verified and disclose any gaps plainly. Keep prices, quality claims, interviews, test results, and build-log statements verifiable.

@@ -2,7 +2,7 @@
 
 ## Stack
 
-The browser app is React + TypeScript with Vite. Workload forms and the deterministic estimator run locally in the browser. A small Express/TypeScript service provides the optional plain-English intake endpoint. It calls the OpenAI Responses API only from the server, uses a strict JSON Schema response, and validates the response again with Zod. The key is loaded from `web/.env` and is never part of the client bundle. The API returns a clear error when no key is configured; manual entry still works.
+The browser app is React + TypeScript with Vite. Workload forms and the deterministic estimator run locally in the browser. A small Express/TypeScript service provides the optional plain-English intake endpoint. It calls Gemini 4 Hydrogen only from the server, requests JSON-schema output, and validates the response with Zod. `GEMINI_API_KEY` is loaded from the server environment and never reaches the client bundle. The API returns a clear error when no key is configured; manual entry still works.
 
 ## Data flow
 
@@ -10,7 +10,7 @@ The browser app is React + TypeScript with Vite. Workload forms and the determin
 flowchart TD
   A[Manual workload form] --> B[Reviewed workload state]
   C[Plain-English description] --> D[Express /api/intake]
-  D --> E[OpenAI Responses API<br/>strict JSON schema]
+  D --> E[Gemini generateContent<br/>JSON schema output]
   E --> F[Zod validation and model ID normalization]
   F --> B
   B --> G[Deterministic TypeScript cost engine]
@@ -26,7 +26,7 @@ flowchart TD
   O --> P[(Postgres ai_daily_budget)]
 ```
 
-The API accepts at most 2,000 characters, limits JSON bodies to 8 KB, and times out the model request after 20 seconds. AI intake is limited to 8 requests per IP per minute and requires both the OpenAI key and Postgres. It pins GPT-6 Luna, caps output at 1,800 tokens, and reserves $0.05 in an atomic UTC-day row per call, capped at $5; if the provider call fails the reservation remains spent, which is conservative. The fixed reserve is based on the current catalog price and must be reviewed when prices change. It does not reconcile provider invoices. Reports store only validated workload fields, never lead/contact data. Requests are parameterized and IDs are UUID-validated. Without Postgres, manual estimates and fragment-based sharing continue to work.
+The API accepts at most 2,000 characters, limits JSON bodies to 8 KB, and times out the model request after 20 seconds. AI intake is limited to 8 requests per IP per minute and requires both the Gemini key and Postgres. It pins Gemini 4 Hydrogen, caps output at 1,800 tokens, and reserves $0.05 in an atomic UTC-day row per call, capped at $5; if the provider call fails the reservation remains spent, which is conservative. The fixed reserve is based on the current catalog price and must be reviewed when prices change. It does not reconcile provider invoices. Reports store only validated workload fields, never lead/contact data. Requests are parameterized and IDs are UUID-validated. Without Postgres, manual estimates and fragment-based sharing continue to work.
 
 ## Cost flow and lever order
 

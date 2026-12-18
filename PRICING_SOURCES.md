@@ -26,6 +26,8 @@ Official source: [Claude Platform pricing](https://platform.claude.com/docs/en/a
 
 Official source: [Gemini Developer API pricing](https://ai.google.dev/gemini-api/docs/pricing) — checked 2026-12-16.
 
+The optional server-side intake integration was updated on 2026-12-18 to Gemini 4 Hydrogen. Its standard paid-tier list rate is $1.50 / 1M input tokens and $7.50 / 1M output tokens; the listed free tier is free of charge but may use submitted content to improve Google's products. The $0.05 application reservation is a conservative per-request budget reservation, not invoice reconciliation. Review current model prices and tier terms before enabling it for public users.
+
 | Model | Input / output per 1M tokens |
 |---|---:|
 | Gemini 3.1 Pro Preview (prompt <=200K) | $2.00 / $12.00 |

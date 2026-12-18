@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: modelmeter-checkup
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: web
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: modelmeter-data
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+
+databases:
+  - name: modelmeter-data
+    databaseName: modelmeter
+    user: modelmeter
+    plan: free
+    region: singapore

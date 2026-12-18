@@ -2,12 +2,14 @@ import 'dotenv/config'
 import express from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { Pool } from 'pg'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { catalog, providers } from '../src/catalog.js'
 import { intakeJsonSchema, normalizeIntake } from './intake-schema.js'
 
 const app = express()
-const port = Number(process.env.API_PORT ?? 8787)
+const port = Number(process.env.PORT ?? process.env.API_PORT ?? 8787)
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined }) : null
 const taskValues = ['Chat', 'Classification / extraction', 'Summarisation', 'Code generation', 'RAG / Q&A', 'Agentic / multi-step'] as const
 const qualityValues = ['Must stay frontier', 'Good enough is fine', 'Cheapest that works'] as const
@@ -32,17 +34,17 @@ async function ready() {
 }
 
 app.get('/api/health', async (_request, response) => {
-  try { if (pool) await pool.query('SELECT 1'); return response.json({ status: 'ok', reports: Boolean(pool), aiIntake: Boolean(pool && process.env.OPENAI_API_KEY) }) }
+  try { if (pool) await pool.query('SELECT 1'); return response.json({ status: 'ok', reports: Boolean(pool), aiIntake: Boolean(pool && process.env.GEMINI_API_KEY) }) }
   catch { return response.status(503).json({ status: 'unavailable' }) }
 })
 
 app.post('/api/intake', intakeLimit, async (request, response) => {
   const body = z.object({ description: z.string().trim().min(10).max(2000) }).safeParse(request.body)
   if (!body.success) return response.status(400).json({ error: 'Describe the workload in 10 to 2,000 characters.' })
-  if (!process.env.OPENAI_API_KEY) return response.status(503).json({ error: 'AI intake is not configured. You can still build your workload manually below.' })
+  if (!process.env.GEMINI_API_KEY) return response.status(503).json({ error: 'Gemini intake is not configured. Add GEMINI_API_KEY on the server or enter the workload manually.' })
   if (!pool) return response.status(503).json({ error: 'AI intake needs the database-backed daily budget to be configured. Manual entry is available.' })
-  // Reserve a fixed upper envelope for the pinned small-model, 1,800-token response.
-  // Keep this aligned with the model's current published prices and the input size limits.
+  // Reserve a fixed upper envelope for the pinned Gemini model, input size, and 1,800-token response.
+  // Gemini's current standard rates are $1.50/M input and $7.50/M output tokens.
   const reservation = 0.05
   const dailyLimit = 5
   try {
@@ -54,15 +56,15 @@ app.post('/api/intake', intakeLimit, async (request, response) => {
   } catch { return response.status(503).json({ error: 'AI intake budget storage is unavailable. Manual entry is available.' }) }
 
   try {
-    const upstream = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20_000),
-      body: JSON.stringify({ model: 'gpt-6-luna', max_output_tokens: 1800, input: [{ role: 'system', content: systemPrompt }, { role: 'user', content: body.data.description }], text: { format: { type: 'json_schema', name: 'workload_intake', strict: true, schema: intakeJsonSchema } } }),
+    const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent', {
+      method: 'POST', headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY!, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20_000),
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: [{ role: 'user', parts: [{ text: body.data.description }] }], generationConfig: { responseMimeType: 'application/json', responseJsonSchema: intakeJsonSchema, maxOutputTokens: 1800 } }),
     })
     if (!upstream.ok) return response.status(upstream.status === 429 ? 503 : 502).json({ error: 'The intake model is temporarily unavailable. You can enter the workload manually.' })
-    const data = await upstream.json() as { output?: { content?: { type?: string; text?: string }[] }[] }
-    const parts = data.output?.flatMap((item) => item.content ?? []) ?? []
-    const text = parts.find((part) => part.type === 'output_text')?.text
-    if (!text || parts.some((part) => part.type === 'refusal')) throw new Error('No usable structured result')
+    const data = await upstream.json() as { candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[] }
+    const candidate = data.candidates?.[0]
+    const text = candidate?.content?.parts?.map((part) => part.text ?? '').join('')
+    if (!text || candidate?.finishReason === 'SAFETY') throw new Error('No usable structured result')
     return response.json({ workloads: normalizeIntake(JSON.parse(text)) })
   } catch { return response.status(502).json({ error: 'The intake timed out or returned invalid data. Your description is still here; enter the workload manually.' }) }
 })
@@ -100,4 +102,11 @@ app.get('/r/:id', async (request, response) => {
   } catch { return response.status(503).send('Report storage is unavailable.') }
 })
 
-app.listen(port, '127.0.0.1', () => console.log(`ModelMeter API listening on http://127.0.0.1:${port}`))
+if (process.env.NODE_ENV === 'production') {
+  const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist')
+  app.use(express.static(distDir))
+  app.get('*path', (_request, response) => response.sendFile(path.join(distDir, 'index.html')))
+}
+
+const host = process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1'
+app.listen(port, host, () => console.log(`ModelMeter server listening on http://${host}:${port}`))

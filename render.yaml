@@ -24,3 +24,4 @@ databases:
     user: modelmeter
     plan: free
     region: singapore
+    ipAllowList: []

@@ -1,6 +1,6 @@
 # LLM Cost Optimizer - 3-day plan
 
-**Schedule:** Day 1 was Wednesday, 2026-12-16; Day 2 is Thursday, 2026-12-17; Day 3 is Friday, 2026-12-18. Today is Day 2.
+**Schedule:** Day 1 was Wednesday, 2026-12-16; Day 2 was Thursday, 2026-12-17; Day 3 is Friday, 2026-12-18.
 
 ## Assignment constraints
 
@@ -20,10 +20,9 @@ The optimizer uses explicit heuristics (including a 90% cache-hit rate and easy-
 
 ## Day 3 - Friday, 2026-12-18
 
-- Add real backend storage for reports and lead data, then post-results email capture and transactional email if credentials are available.
-- Add per-IP request limits and a hard $5/day AI spend cap before exposing the intake API publicly; document behavior when the cap is reached.
-- Add CI for lint, type checking, and tests; polish accessibility and mobile layout; deploy and verify a public URL if credentials/hosting access are available.
-- Complete remaining required root documents: `RETRO.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`; finish `README.md` screenshots/video details and `TESTS.md` inventory.
+- Added optional Postgres persistence for public workload-only report records, shareable `/r/:id` URLs with Open Graph metadata, IP throttling for AI intake, and an atomic UTC daily reservation cap for AI requests. The intake endpoint requires both OpenAI and database configuration; manual estimation remains local.
+- Added CI for lint, type checking/build, and tests. Email capture, transactional mail, deployment, social image generation, and customer interviews remain incomplete because no service configuration, deployment approval, or interview evidence is available in this workspace.
+- Remaining assignment documents and genuine screenshot/video evidence are still required; do not imply they are complete unless added truthfully.
 - Customer conversation notes must come from three actual 10-15 minute interviews. The user must conduct these and supply genuine notes; never invent names or quotes. Capture genuine screenshots and demo video if time permits.
 - Write the truthful Day 3 build-log entry, commit actual work, and calculate the distinct commit-day count. Three dates remains below the assignment's five-day threshold.
 

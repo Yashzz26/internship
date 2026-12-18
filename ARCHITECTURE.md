@@ -17,10 +17,16 @@ flowchart TD
   H[Versioned model and price catalog] --> G
   G --> I[Results, comparisons, lever chart]
   B --> J[Browser local storage]
-  I --> K[Share URL fragment]
+  I --> K[POST /api/reports]
+  K --> L[(Postgres public_reports)]
+  L --> M[/r/:id Open Graph page]
+  M --> N[GET /api/reports/:id]
+  C --> O[Per-IP throttle + UTC budget reservation]
+  O --> D
+  O --> P[(Postgres ai_daily_budget)]
 ```
 
-The API accepts at most 2,000 characters, limits JSON bodies to 8 KB, and times out the model request after 20 seconds. If the key is missing, the provider is unavailable, the call times out, or the response is invalid/refused, the UI retains the description and tells the user to use the manual form. Rate limiting and a hard daily spend cap remain Day 3 work; the endpoint should not be exposed to the public internet before those protections and the cap are configured.
+The API accepts at most 2,000 characters, limits JSON bodies to 8 KB, and times out the model request after 20 seconds. AI intake is limited to 8 requests per IP per minute and requires both the OpenAI key and Postgres. It pins GPT-6 Luna, caps output at 1,800 tokens, and reserves $0.05 in an atomic UTC-day row per call, capped at $5; if the provider call fails the reservation remains spent, which is conservative. The fixed reserve is based on the current catalog price and must be reviewed when prices change. It does not reconcile provider invoices. Reports store only validated workload fields, never lead/contact data. Requests are parameterized and IDs are UUID-validated. Without Postgres, manual estimates and fragment-based sharing continue to work.
 
 ## Cost flow and lever order
 
@@ -36,8 +42,8 @@ Each lever discounts only the remaining modeled spend, so the chart contribution
 
 ## Share links and privacy
 
-Clicking “Copy share link” serializes only report workload fields into a URL fragment. The browser restores and recalculates the report when someone opens that URL. Email and company fields are not part of the fragment or the current app. Fragment-based sharing works as a browser link but does not yet provide a server-side unique report record, crawler-readable Open Graph metadata, or a dynamic social image. Those require the Day 3 persistent report route.
+Clicking “Copy share link” first tries to save validated workload fields in Postgres and copy `/r/:id`. The public record contains no email or company details. Its HTML page supplies Open Graph title/description and hands the browser app a report ID to load. If the database is unavailable, the client falls back to a URL fragment; this is private to recipients of the link but is not crawler-readable. Dynamic social images and lead capture/email delivery are not implemented.
 
 ## Day 3 architecture steps
 
-Choose a persistent backend for reports and leads, add email delivery, and add per-IP rate limits and a strict $5/day AI spend cap before making the API public. Store private lead details separately from public report inputs. Serve public report routes with Open Graph tags and an image containing the savings figure, with no private data. Add CI and deploy after credentials are configured. At 10,000 reports/day, cache catalog versions, queue transactional mail, measure actual provider usage for cache/routing assumptions, and separate deterministic page traffic from metered AI calls.
+Before public deployment, configure the database and provider secrets, reconcile AI reservations against actual usage and selected model pricing, and add email/lead functionality only with consent, a privacy notice, and private lead storage. Generate a social image without exposing private data. At 10,000 reports/day, cache catalog versions and queue transactional mail; measure actual provider usage for cache/routing assumptions and separate deterministic page traffic from metered AI calls.

@@ -16,3 +16,5 @@ Run from `web/` with `npm test` (Vitest).
 | `server/intake-schema.test.ts` | Unknown provider model is normalized and marked inferred |
 
 Current result: 10 tests pass.
+
+Day 3 adds CI checks for lint, TypeScript production build, and these tests. Database report routes, daily budget concurrency, and HTTP throttling currently lack automated integration tests because they require a Postgres service; they still need a configured-service check before public deployment.

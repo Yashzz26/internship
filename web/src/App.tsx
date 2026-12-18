@@ -106,6 +106,18 @@ function App() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(lines)) } catch { /* The estimator still works when storage is unavailable. */ }
   }, [lines])
 
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.hash.slice(1)).get('shared')
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return
+    fetch(`/api/reports/${id}`).then(async (response) => {
+      if (!response.ok) throw new Error('This saved report is unavailable.')
+      const parsed = validWorkloads(await response.json())
+      if (!parsed) throw new Error('This saved report is invalid.')
+      setLines(parsed); setShowResults(true); setReviewRequired(false)
+      window.history.replaceState(null, '', window.location.pathname)
+    }).catch((error: unknown) => setShareMessage(error instanceof Error ? error.message : 'This saved report is unavailable.'))
+  }, [])
+
   function update(id: string, field: keyof Workload, value: string | number) {
     setLines((current) => current.map((line) => {
       if (line.id !== id) return line
@@ -137,12 +149,20 @@ function App() {
   }
 
   async function shareReport() {
-    const encoded = encodeShare(lines)
-    const url = `${window.location.origin}${window.location.pathname}#report=${encoded}`
-    window.history.replaceState(null, '', `#report=${encoded}`)
+    let url: string
+    try {
+      const response = await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workloads: lines.map(({ id, name, provider, modelId, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare }) => ({ id, name, provider, modelId, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare })) }) })
+      const result = await response.json() as { id?: string }
+      if (!response.ok || !result.id) throw new Error('Saved share storage is not configured.')
+      url = `${window.location.origin}/r/${result.id}`
+    } catch {
+      const encoded = encodeShare(lines)
+      url = `${window.location.origin}${window.location.pathname}#report=${encoded}`
+      window.history.replaceState(null, '', `#report=${encoded}`)
+    }
     try {
       await navigator.clipboard.writeText(url)
-      setShareMessage('Share link copied. It contains workload details, not personal information.')
+      setShareMessage(url.includes('/r/') ? 'Saved share link copied. It contains workload details, not personal information.' : 'Private share link copied. Add database storage to create a saved link.')
     } catch {
       setShareMessage(url)
     }

@@ -22,7 +22,7 @@ The optimizer uses explicit heuristics (including a 90% cache-hit rate and easy-
 
 - Added optional Postgres persistence for public workload-only report records, shareable `/r/:id` URLs with Open Graph metadata, IP throttling for AI intake, and an atomic UTC daily reservation cap for AI requests. The intake endpoint requires both OpenAI and database configuration; manual estimation remains local.
 - Added CI for lint, type checking/build, and tests. Email capture, transactional mail, deployment, social image generation, and customer interviews remain incomplete because no service configuration, deployment approval, or interview evidence is available in this workspace.
-- Remaining assignment documents and genuine screenshot/video evidence are still required; do not imply they are complete unless added truthfully.
+- Drafted `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`, and `RETRO.md`. The customer file is a template only; the retrospective needs the applicant's personal reflection. Genuine interview notes, actual hours, and real screenshot/demo evidence remain outstanding.
 - Customer conversation notes must come from three actual 10-15 minute interviews. The user must conduct these and supply genuine notes; never invent names or quotes. Capture genuine screenshots and demo video if time permits.
 - Write the truthful Day 3 build-log entry, commit actual work, and calculate the distinct commit-day count. Three dates remains below the assignment's five-day threshold.
 

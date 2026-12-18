@@ -22,3 +22,5 @@ Day 3 adds optional Postgres-backed public report storage, crawler-readable repo
 The estimator uses explicit planning estimates, not quality guarantees. Google caching isn't currently estimated because its storage costs need a workload-specific TTL. See the source and assumptions in [`PRICING_SOURCES.md`](PRICING_SOURCES.md), [`MODEL_TIERS.md`](MODEL_TIERS.md), [`PROMPTS.md`](PROMPTS.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 Prices were checked on 2026-12-17 and can change. The assignment requires five distinct commit days and three real customer conversations. This three-day sprint has commits dated Dec 16, 17, and 18 (three days); interviews and remaining submission evidence must be completed by the applicant. Notes must come from actual interviews, not invented quotes.
+
+Planning and submission drafts: [`GTM.md`](GTM.md), [`UNIT_ECONOMICS.md`](UNIT_ECONOMICS.md), [`CUSTOMER_CONVERSATIONS.md`](CUSTOMER_CONVERSATIONS.md), [`LANDING_COPY.md`](LANDING_COPY.md), [`METRICS.md`](METRICS.md), and [`RETRO.md`](RETRO.md). Interview notes, actual time spent, applicant reflection, screenshots, and demo video are not fabricated or included yet.

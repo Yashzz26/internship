@@ -25,16 +25,18 @@ app.disable('x-powered-by')
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1)
 app.use(express.json({ limit: '8kb' }))
 const intakeLimit = rateLimit({ windowMs: 60_000, limit: 8, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many intake requests. Try again in a minute.' } })
+const emailLimit = rateLimit({ windowMs: 60 * 60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'Too many email requests. Try again later.' } })
 
 async function ready() {
   if (!pool) return false
   await pool.query(`CREATE TABLE IF NOT EXISTS public_reports (id uuid PRIMARY KEY, workloads jsonb NOT NULL CHECK (jsonb_typeof(workloads) = 'array'), created_at timestamptz NOT NULL DEFAULT now());
-    CREATE TABLE IF NOT EXISTS ai_daily_budget (day date PRIMARY KEY, reserved_usd numeric(8,4) NOT NULL DEFAULT 0 CHECK (reserved_usd >= 0));`)
+    CREATE TABLE IF NOT EXISTS ai_daily_budget (day date PRIMARY KEY, reserved_usd numeric(8,4) NOT NULL DEFAULT 0 CHECK (reserved_usd >= 0));
+    CREATE TABLE IF NOT EXISTS report_email_requests (id uuid PRIMARY KEY, report_id uuid NOT NULL REFERENCES public_reports(id) ON DELETE CASCADE, email text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());`)
   return true
 }
 
 app.get('/api/health', async (_request, response) => {
-  try { if (pool) await pool.query('SELECT 1'); return response.json({ status: 'ok', reports: Boolean(pool), aiIntake: Boolean(pool && process.env.GEMINI_API_KEY) }) }
+  try { if (pool) await pool.query('SELECT 1'); return response.json({ status: 'ok', reports: Boolean(pool), aiIntake: Boolean(pool && process.env.GEMINI_API_KEY), emailDelivery: Boolean(pool && process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) }) }
   catch { return response.status(503).json({ status: 'unavailable' }) }
 })
 
@@ -76,6 +78,29 @@ app.post('/api/reports', async (request, response) => {
   if (!pool) return response.status(503).json({ error: 'Saved share links need DATABASE_URL. You can still copy a private link from this device.' })
   try { await ready(); const id = crypto.randomUUID(); await pool.query('INSERT INTO public_reports(id, workloads) VALUES ($1, $2)', [id, JSON.stringify(parsed.data.workloads)]); return response.status(201).json({ id }) }
   catch { return response.status(503).json({ error: 'Report storage is unavailable. You can still copy a private link from this device.' }) }
+})
+
+app.post('/api/reports/:id/email', emailLimit, async (request, response) => {
+  const id = uuid.safeParse(request.params.id)
+  const input = z.object({ email: z.email().max(254), consent: z.literal(true) }).safeParse(request.body)
+  if (!id.success) return response.status(404).json({ error: 'Report not found.' })
+  if (!input.success) return response.status(400).json({ error: 'Enter a valid email and confirm that you want this report link sent once.' })
+  if (!pool) return response.status(503).json({ error: 'Emailing a report needs database storage. Your email has not been saved.' })
+  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) return response.status(503).json({ error: 'Email delivery is not configured yet. Your email has not been saved.' })
+  try {
+    await ready()
+    const report = await pool.query('SELECT id FROM public_reports WHERE id=$1', [id.data])
+    if (!report.rowCount) return response.status(404).json({ error: 'Report not found.' })
+    const baseUrl = (process.env.PUBLIC_BASE_URL ?? `${request.protocol}://${request.get('host')}`).replace(/\/$/, '')
+    const reportUrl = `${baseUrl}/r/${id.data}`
+    const upstream = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15_000),
+      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL, to: [input.data.email], subject: 'Your ModelMeter report', text: `You requested this one-time report link: ${reportUrl}\n\nNo marketing email will be sent.`, html: `<p>You requested this one-time report link:</p><p><a href="${reportUrl}">Open your ModelMeter report</a></p><p>No marketing email will be sent.</p>` }),
+    })
+    if (!upstream.ok) return response.status(502).json({ error: 'The email could not be sent. Your email address was not saved.' })
+    await pool.query('INSERT INTO report_email_requests(id, report_id, email) VALUES ($1, $2, $3)', [crypto.randomUUID(), id.data, input.data.email.toLowerCase()])
+    return response.json({ status: 'sent', message: 'Report link sent once. No marketing email will be sent.' })
+  } catch { return response.status(503).json({ error: 'Email delivery is temporarily unavailable. Your email address was not saved.' }) }
 })
 
 app.get('/api/reports/:id', async (request, response) => {

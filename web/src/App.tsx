@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import './App.css'
 import './Results.css'
 import { catalog, providers, type ProviderId } from './catalog'
@@ -77,9 +77,19 @@ function LeverChart({ report }: { report: Report }) {
   return <div className="lever-chart">{entries.map(([label, value]) => <div className="lever-row" key={label}><div className="lever-label"><span>{label}</span><strong className={value < 0 ? 'negative-value' : ''}>{money(value)}<small> / mo</small></strong></div><div className="lever-track"><i className={value < 0 ? 'negative-bar' : ''} style={{ width: `${Math.max(value === 0 ? 0 : 2, Math.abs(value) / max * 100)}%` }} /></div></div>)}</div>
 }
 
-function Results({ report, onShare }: { report: Report; onShare: () => void }) {
+function Results({ report, onShare, onEmail }: { report: Report; onShare: () => void; onEmail: (email: string) => Promise<string> }) {
   const highSavings = report.monthlySavings > 1000
   const lowSavings = report.monthlySavings < 50
+  const [email, setEmail] = useState('')
+  const [emailMessage, setEmailMessage] = useState('')
+  const [emailLoading, setEmailLoading] = useState(false)
+
+  async function sendReport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setEmailLoading(true); setEmailMessage('')
+    try { setEmailMessage(await onEmail(email)) }
+    catch (error) { setEmailMessage(error instanceof Error ? error.message : 'Email delivery is unavailable.') }
+    finally { setEmailLoading(false) }
+  }
   return <section className="results" id="results" aria-labelledby="results-title">
     <div className="results-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> YOUR COST CHECKUP</div><h2 id="results-title">A clearer view of your AI spend.</h2><p>Planning estimate from public list prices and the assumptions shown below.</p></div><button className="share-button" type="button" onClick={onShare}><span>↗</span> Copy share link</button></div>
     <div className="metric-grid"><article className="metric-card"><span>Current monthly spend</span><strong>{money(report.currentSpend)}</strong><small>At your selected models</small></article><article className="metric-card optimized"><span>Optimized monthly spend</span><strong>{money(report.optimizedSpend)}</strong><small>After sequential levers</small></article><article className="metric-card savings"><span>Potential annual savings</span><strong>{money(report.annualSavings)}</strong><small>{money(report.monthlySavings)} per month</small></article></div>
@@ -88,6 +98,13 @@ function Results({ report, onShare }: { report: Report; onShare: () => void }) {
       <article className="result-panel"><div className="panel-heading"><div><span className="panel-kicker">02 / WORKLOAD DETAILS</span><h3>Recommended next steps</h3></div></div><div className="line-results">{report.lines.map((line) => <div className="line-result" key={line.workload.id}><div className="line-result-title"><div><strong>{line.workload.name}</strong><small>{line.workload.requests.toLocaleString()} requests / month</small></div><b>{money(line.savings)}<small> / mo saved</small></b></div><p className="model-switch"><span>{line.current.name}</span><i>→</i><span>{line.recommendation.name}</span></p><p className="recommendation-reason">{line.reason} {line.recommendation.tier !== line.current.tier && `Trade-off: a move from ${line.current.tier} to ${line.recommendation.tier} tier.`}</p><div className="option-grid">{line.options.map((option) => <div className="option-card" key={`${option.model.provider}-${option.model.id}`}><strong>{option.model.name}</strong><span>{option.model.tier} tier</span><small>{option.model.tier === 'frontier' ? 'Most capability; higher price' : option.model.tier === 'balanced' ? 'Capability and cost balance' : 'Lowest cost; validate quality'}</small><b>{money(option.monthlyCost)}<small> / mo</small></b></div>)}</div></div>)}</div></article>
     </div>
     <p className="report-footnote">These are directional estimates, not a quality guarantee or a provider quote. Confirm live pricing and test quality on your own workload. The share link includes workload details and estimates, but no email or company information.</p>
+    <form className="email-report-card" onSubmit={sendReport}>
+      <div><strong>Email this report to yourself</strong><p>We’ll send this link once. No marketing emails.</p></div>
+      <label className="field">Email address<input type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+      <label className="email-consent"><input type="checkbox" required /> Send me this report link once. My email is stored only to deliver this message.</label>
+      <button className="parse-button" type="submit" disabled={emailLoading}>{emailLoading ? 'Sending…' : 'Email my report'} <span>→</span></button>
+      {emailMessage && <p className="intake-message" role="status">{emailMessage}</p>}
+    </form>
   </section>
 }
 
@@ -168,6 +185,17 @@ function App() {
     }
   }
 
+  async function emailReport(email: string) {
+    const workloads = lines.map(({ id, name, provider, modelId, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare }) => ({ id, name, provider, modelId, requests, inputTokens, outputTokens, task, quality, repeatedPrefix, batchShare }))
+    const savedResponse = await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workloads }) })
+    const saved = await savedResponse.json() as { id?: string; error?: string }
+    if (!savedResponse.ok || !saved.id) throw new Error(saved.error ?? 'Report storage is not configured.')
+    const sentResponse = await fetch(`/api/reports/${saved.id}/email`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, consent: true }) })
+    const result = await sentResponse.json() as { message?: string; error?: string }
+    if (!sentResponse.ok) throw new Error(result.error ?? 'Email delivery is unavailable.')
+    return result.message ?? 'Report link sent once.'
+  }
+
   return (
     <main className="shell">
       <header className="topbar"><a className="brand" href="#top" aria-label="ModelMeter home"><span className="brand-mark">m</span> modelmeter<span className="brand-period">.</span></a><span className="top-note"><span className="status-dot" />Free workload check</span></header>
@@ -199,7 +227,7 @@ function App() {
       </section>
 
       <section className="baseline" aria-live="polite"><div className="baseline-copy"><div className="eyebrow"><span className="eyebrow-line" /> YOUR STARTING POINT</div><h2>Today’s estimated spend</h2><p>{reviewRequired ? 'Review and confirm the extracted workload fields before calculating.' : 'Based on the list price for the model and usage you entered.'}</p></div><div className="baseline-total">{reviewRequired ? <strong className="review-prompt">Review inputs first</strong> : <><strong>{money(report!.currentSpend)}</strong><span>per month</span></>}</div><div className="baseline-rule" /><p className="baseline-caption">Continue to recommendations, savings levers, and model comparisons.</p><button className="analyze-button" type="button" onClick={() => { setReviewRequired(false); setShowResults(true); window.setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0) }}>{reviewRequired ? 'I’ve reviewed — calculate' : 'Analyze savings'} <span>↓</span></button></section>
-      {showResults && report && <Results report={report} onShare={shareReport} />}{shareMessage && <p className="share-feedback" role="status">{shareMessage}</p>}
+      {showResults && report && <Results report={report} onShare={shareReport} onEmail={emailReport} />}{shareMessage && <p className="share-feedback" role="status">{shareMessage}</p>}
       <footer className="footer"><a className="brand footer-brand" href="#top"><span className="brand-mark">m</span> modelmeter<span className="brand-period">.</span></a><span>Independent estimates. Your inputs stay in this browser.</span><span>Prices checked Dec 17, 2026</span></footer>
     </main>
   )

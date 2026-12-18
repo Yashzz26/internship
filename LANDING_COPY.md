@@ -36,6 +36,6 @@ ModelMeter does not guarantee answer quality, future provider prices, or realize
 
 **Action:** Copy share link
 
-## Contact capture (future, not live)
+## One-time email delivery (implementation available)
 
-If a future version adds email capture, make it optional and separate from the public report. State what follow-up the user is requesting, how their information will be used, and how to opt out or request deletion. This product currently has no lead form or transactional email.
+Email delivery is optional and separate from the public report. The user must check a consent box to request one email containing the report link. State that the message will be sent once, no marketing email will follow, and the address is stored only after successful sending. Live delivery remains disabled until a verified sender and Resend credentials are configured.

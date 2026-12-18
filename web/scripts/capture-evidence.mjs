@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises'
+import { mkdir, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium } from 'playwright'
 
@@ -32,7 +32,11 @@ try {
   await videoPage.waitForTimeout(1800)
   const video = videoPage.video()
   await videoContext.close()
-  if (video) await video.saveAs(path.join(outputDir, 'modelmeter-demo.webm'))
+  if (video) {
+    const temporaryVideo = await video.path()
+    await video.saveAs(path.join(outputDir, 'modelmeter-demo.webm'))
+    await unlink(temporaryVideo)
+  }
 } finally {
   await browser.close()
 }

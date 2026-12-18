@@ -29,6 +29,8 @@ Production build: `cd web; npm run build`. Automated tests: `cd web; npm test`.
 
 ## Current status
 
+**Live demo:** [https://modelmeter-checkup-jzdj.onrender.com](https://modelmeter-checkup-jzdj.onrender.com). The Render health endpoint and saved-report round trip were verified. AI intake remains disabled until `GEMINI_API_KEY` is added privately in the Render Dashboard.
+
 Day 3 adds optional Postgres-backed public report storage, crawler-readable report metadata, IP throttling for AI intake, and an atomic UTC daily budget reservation ($0.05 per request, maximum $5 reserved per day). AI intake uses Gemini 4 Hydrogen; the key is read only by the server. The fixed reservation is based on current published pricing and output limits; review it when prices change. Reservations are not reconciled with provider invoices. The app does not yet have transactional email, lead capture, or dynamic social images. CI is configured in GitHub Actions.
 
 The estimator uses explicit planning estimates, not quality guarantees. Google caching isn't currently estimated because its storage costs need a workload-specific TTL. See the source and assumptions in [`PRICING_SOURCES.md`](PRICING_SOURCES.md), [`MODEL_TIERS.md`](MODEL_TIERS.md), [`PROMPTS.md`](PROMPTS.md), and [`ARCHITECTURE.md`](ARCHITECTURE.md).
